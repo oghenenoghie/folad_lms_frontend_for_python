@@ -1,5 +1,6 @@
 "use server";
 
+import { RESULT_STEPS } from "@/lib/result-workflow";
 import { revalidatePath } from "next/cache";
 import { authorizedDjangoFetch } from "@/lib/session";
 import { toActionResult, type ActionResult } from "@/lib/action-result";
@@ -130,6 +131,37 @@ export async function finalizeAssessmentScore(
   });
   if (result.success) revalidatePath(`/assessments/${assessmentId}`);
   return result;
+}
+
+// --- Result workflow: entered -> submitted -> reviewed -> verified -> published ---
+export async function advanceResult(assessmentId: string, resultId: string, status: string) {
+  const step = RESULT_STEPS[status];
+  if (!step) return { success: false, message: "This score is already published", errors: null, data: null };
+  const result = await call<Result>(`/api/v1/results/${encodeURIComponent(resultId)}/${step.action}`, "POST");
+  if (result.success) revalidatePath(`/assessments/${assessmentId}`);
+  return result;
+}
+
+/** Takes each score through every remaining step, stopping at the first
+ * refusal (for example, a step this account isn't allowed to perform). */
+export async function publishResults(assessmentId: string, results: { id: string; status: string }[]) {
+  let published = 0;
+  let error: string | null = null;
+  for (const item of results) {
+    let status = item.status;
+    while (RESULT_STEPS[status] && !error) {
+      const result = await call<Result>(
+        `/api/v1/results/${encodeURIComponent(item.id)}/${RESULT_STEPS[status].action}`,
+        "POST"
+      );
+      if (result.success && result.data) status = result.data.status;
+      else error = result.errors?.join(" ") || result.message || "Could not publish";
+    }
+    if (error) break;
+    published += 1;
+  }
+  revalidatePath(`/assessments/${assessmentId}`);
+  return { published, error };
 }
 
 // --- Student-facing: submitting my own answers ---

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MessageSquare, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CreateLoginButton } from "@/components/users/create-login-button";
+import { getCurrentUser } from "@/lib/session";
 import { GuardianFormDialog } from "@/components/guardians/guardian-form-dialog";
 import { DeleteConfirmButton } from "@/components/schools/delete-confirm-button";
 import { ChildrenSection } from "@/components/guardians/children-section";
@@ -27,6 +29,7 @@ export default async function GuardianDetailPage({ params }: { params: Promise<{
   }
   if (result.status === "not_found") notFound();
   const guardian = result.data;
+  const currentUser = await getCurrentUser();
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -49,6 +52,9 @@ export default async function GuardianDetailPage({ params }: { params: Promise<{
               recipientPublicId={guardian.user}
               recipientName={`${guardian.first_name} ${guardian.last_name}`}
             />
+          )}
+          {currentUser?.is_superuser && (
+            <CreateLoginButton resource="guardians" publicId={guardian.public_id} linked={guardian.user !== null} />
           )}
           <GuardianFormDialog
             trigger={

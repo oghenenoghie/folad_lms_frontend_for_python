@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MessageSquare, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CreateLoginButton } from "@/components/users/create-login-button";
+import { getCurrentUser } from "@/lib/session";
 import { Badge } from "@/components/ui/badge";
 import { StaffEditFormDialog } from "@/components/staff/staff-form-dialog";
 import { DeleteConfirmButton } from "@/components/schools/delete-confirm-button";
@@ -31,6 +33,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ pu
   }
   if (result.status === "not_found") notFound();
   const staff = result.data;
+  const currentUser = await getCurrentUser();
 
   const [school, departments] = await Promise.all([getSchool(staff.school), getDepartments(staff.school)]);
   const departmentOptions = [
@@ -62,6 +65,9 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ pu
               recipientPublicId={staff.user}
               recipientName={`${staff.first_name} ${staff.last_name}`}
             />
+          )}
+          {currentUser?.is_superuser && (
+            <CreateLoginButton resource="staff" publicId={staff.public_id} linked={staff.user !== null} />
           )}
           <StaffEditFormDialog
             trigger={
