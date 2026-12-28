@@ -15,6 +15,7 @@ import {
   GraduationCap,
   HeartHandshake,
   HelpCircle,
+  Landmark,
   LayoutDashboard,
   Monitor,
   NotebookPen,
@@ -145,6 +146,12 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Invoices", icon: CreditCard, href: "/invoices", enabled: true, audience: MANAGEMENT },
       { label: "My Fees", icon: CreditCard, href: "/my-fees", enabled: true, audience: ["student"] },
+    ],
+  },
+  {
+    heading: "Accounting",
+    items: [
+      { label: "Accounting", icon: Landmark, href: "/accounting", enabled: true, audience: ["admin", "staff"] },
     ],
   },
   {

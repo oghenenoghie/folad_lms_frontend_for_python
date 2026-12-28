@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -9,6 +10,7 @@ import { InvoiceLineFormDialog } from "@/components/finance/invoice-line-form-di
 import { PaymentFormDialog } from "@/components/finance/payment-form-dialog";
 import { RefundFormDialog } from "@/components/finance/refund-form-dialog";
 import { FinanceActionButton } from "@/components/finance/action-button";
+import { InvoiceQr } from "@/components/finance/invoice-qr";
 import {
   getInvoiceResult,
   getInvoiceLines,
@@ -40,6 +42,16 @@ export async function generateMetadata({
   const { publicId } = await params;
   const result = await getInvoiceResult(publicId);
   return { title: result.status === "ok" ? result.data.invoice_number : "Invoice" };
+}
+
+/** Absolute, because it is printed as a QR code. APP_PUBLIC_URL pins the
+ * domain; without it, the address this request came in on is used. */
+async function getVerifyUrl(token: string): Promise<string> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const base = process.env.APP_PUBLIC_URL?.replace(/\/$/, "") || `${protocol}://${host}`;
+  return `${base}/verify/invoice/${token}`;
 }
 
 async function getFeeItemOptions(termId: string) {
@@ -75,7 +87,7 @@ async function PaymentCard({ invoiceId, payment }: { invoiceId: string; payment:
         {refundable > 0 && (
           <RefundFormDialog
             trigger={
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="print:hidden">
                 Issue refund
               </Button>
             }
@@ -131,6 +143,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const studentName =
     studentResult.status === "ok" ? `${studentResult.data.first_name} ${studentResult.data.last_name}` : "Unknown student";
 
+  const verifyUrl = invoice.verification_token ? await getVerifyUrl(invoice.verification_token) : null;
+
   const isDraft = invoice.status === "draft";
   const canRecordPayment = invoice.status === "issued" || invoice.status === "partially_paid";
   const canCancel = invoice.status === "draft" || invoice.status === "issued";
@@ -148,7 +162,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             {invoice.due_date && ` · due ${invoice.due_date}`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 print:hidden">
           {isDraft && (
             <FinanceActionButton
               label="Issue"
@@ -225,7 +239,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           {canRecordPayment && (
             <PaymentFormDialog
               trigger={
-                <Button size="sm" variant="secondary">
+                <Button size="sm" variant="secondary" className="print:hidden">
                   Record payment
                 </Button>
               }
@@ -245,6 +259,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           </div>
         )}
       </div>
+
+      {verifyUrl && <InvoiceQr url={verifyUrl} invoiceNumber={invoice.invoice_number} />}
     </div>
   );
 }
