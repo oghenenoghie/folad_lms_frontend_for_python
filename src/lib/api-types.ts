@@ -38,6 +38,7 @@ export type CurrentUser = {
   last_name: string;
   organization_id: number | null;
   mfa_enabled: boolean;
+  is_superuser: boolean;
   roles: string[];
   // Nullable: a user has at most one of these linked profiles. Used to
   // address "my own" Student/Staff/Guardian record directly, e.g. a

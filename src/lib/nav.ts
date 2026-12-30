@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BedDouble,
+  Bell,
   Briefcase,
   Building2,
   BookOpen,
@@ -17,6 +18,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   Monitor,
+  MessageSquare,
   NotebookPen,
   Shield,
 } from "lucide-react";
@@ -56,6 +58,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     items: [
       { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", enabled: true, audience: ALL_AUDIENCES },
+      { label: "Messages", icon: MessageSquare, href: "/messages", enabled: true, audience: ALL_AUDIENCES },
+      { label: "Notifications", icon: Bell, href: "/notifications", enabled: true, audience: ALL_AUDIENCES },
     ],
   },
   {

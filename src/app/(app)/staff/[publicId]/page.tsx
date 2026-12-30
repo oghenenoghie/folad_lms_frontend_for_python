@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Pencil } from "lucide-react";
+import { MessageSquare, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CreateLoginButton } from "@/components/users/create-login-button";
+import { getCurrentUser } from "@/lib/session";
 import { Badge } from "@/components/ui/badge";
 import { StaffEditFormDialog } from "@/components/staff/staff-form-dialog";
 import { DeleteConfirmButton } from "@/components/schools/delete-confirm-button";
 import { TeacherSection } from "@/components/staff/teacher-section";
 import { DocumentsSection } from "@/components/documents/documents-section";
+import { ComposeMessageDialog } from "@/components/messages/compose-message-dialog";
 import { getStaffMemberResult } from "@/lib/staff";
 import { getSchool, getDepartments } from "@/lib/schools";
 import { updateStaff, deleteStaff } from "@/lib/actions/staff";
@@ -30,6 +33,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ pu
   }
   if (result.status === "not_found") notFound();
   const staff = result.data;
+  const currentUser = await getCurrentUser();
 
   const [school, departments] = await Promise.all([getSchool(staff.school), getDepartments(staff.school)]);
   const departmentOptions = [
@@ -50,6 +54,21 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ pu
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {staff.user && (
+            <ComposeMessageDialog
+              trigger={
+                <Button variant="secondary">
+                  <MessageSquare className="h-4 w-4" />
+                  Message
+                </Button>
+              }
+              recipientPublicId={staff.user}
+              recipientName={`${staff.first_name} ${staff.last_name}`}
+            />
+          )}
+          {currentUser?.is_superuser && (
+            <CreateLoginButton resource="staff" publicId={staff.public_id} linked={staff.user !== null} />
+          )}
           <StaffEditFormDialog
             trigger={
               <Button variant="secondary">
