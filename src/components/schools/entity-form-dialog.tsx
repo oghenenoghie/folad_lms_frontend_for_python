@@ -43,6 +43,7 @@ export function EntityFormDialog<T extends FieldValues>({
   schema,
   defaultValues,
   fields,
+  submitLabel = "Save",
   action,
 }: {
   trigger: ReactNode;
@@ -51,6 +52,7 @@ export function EntityFormDialog<T extends FieldValues>({
   schema: ZodType<T>;
   defaultValues: DefaultValues<T>;
   fields: FieldConfig<T>[];
+  submitLabel?: string;
   action: (values: T) => Promise<ActionResult<unknown>>;
 }) {
   const [open, setOpen] = useState(false);
@@ -164,7 +166,7 @@ export function EntityFormDialog<T extends FieldValues>({
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save
+                {submitLabel}
               </Button>
             </DialogFooter>
           </form>

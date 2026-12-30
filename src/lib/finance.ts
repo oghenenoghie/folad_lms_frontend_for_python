@@ -66,6 +66,8 @@ export type Invoice = {
   status: InvoiceStatus;
   due_date: string | null;
   issued_at: string | null;
+  /** Signed token for the public verification page; null on a draft. */
+  verification_token?: string | null;
 };
 
 export type InvoiceLine = {
