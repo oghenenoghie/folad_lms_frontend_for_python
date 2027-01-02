@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
+import { FileDropzone } from "@/components/ui/file-dropzone";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { submitAssignmentFile, submitAssignmentText } from "@/lib/actions/assignments";
+import { DOCUMENT_EXTENSIONS } from "@/lib/upload-limits";
 
 export function SubmissionForm({ assignmentId, studentId }: { assignmentId: string; studentId: string }) {
   const [textContent, setTextContent] = useState("");
@@ -72,7 +74,19 @@ export function SubmissionForm({ assignmentId, studentId }: { assignmentId: stri
       </TabsContent>
 
       <TabsContent value="file" className="space-y-3">
-        <Input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <Label htmlFor="submission-file" className="sr-only">
+          Submission file
+        </Label>
+        <FileDropzone
+          id="submission-file"
+          file={file}
+          onFileChange={(next) => {
+            setFile(next);
+            setError(null);
+          }}
+          extensions={DOCUMENT_EXTENSIONS}
+          uploading={pending}
+        />
         <Button type="button" size="sm" onClick={handleSubmitFile} disabled={pending}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           Upload submission
