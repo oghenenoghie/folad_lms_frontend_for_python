@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FileDropzone } from "@/components/ui/file-dropzone";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -128,12 +128,14 @@ export function QuestionBulkImportDialog({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>CSV file</Label>
-            <Input
-              type="file"
-              accept=".csv"
-              onChange={(e) => {
-                setFile(e.target.files?.[0] ?? null);
+            <Label htmlFor="question-import-file">CSV file</Label>
+            <FileDropzone
+              id="question-import-file"
+              file={file}
+              extensions={[".csv"]}
+              uploading={pending}
+              onFileChange={(next) => {
+                setFile(next);
                 setResult(null);
                 setErrorMessage(null);
               }}

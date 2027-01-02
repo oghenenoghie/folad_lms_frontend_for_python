@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FileDropzone } from "@/components/ui/file-dropzone";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,9 +17,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { ActionResult } from "@/lib/action-result";
+import { DOCUMENT_EXTENSIONS } from "@/lib/upload-limits";
 
 // A plain (non react-hook-form) dialog, since EntityFormDialog's FieldConfig
-// has no "file" type — the file comes from a plain <input type="file">
+// has no "file" type — the file comes from FileDropzone
 // and is sent as FormData, not JSON, same reasoning as
 // question-image-control.tsx.
 export function DocumentUploadDialog({
@@ -102,7 +104,13 @@ export function DocumentUploadDialog({
 
           <div className="space-y-2">
             <Label htmlFor="file">File</Label>
-            <Input id="file" type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <FileDropzone
+              id="file"
+              file={file}
+              onFileChange={setFile}
+              extensions={DOCUMENT_EXTENSIONS}
+              uploading={pending}
+            />
           </div>
         </div>
 

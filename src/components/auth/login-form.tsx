@@ -8,6 +8,7 @@ import { z } from "zod";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OtpInput } from "@/components/ui/otp-input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -40,6 +41,11 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: FormValues) {
+    if (mfaRequired && values.totp_code?.length !== 6) {
+      form.setError("totp_code", { message: "Enter all 6 digits" }, { shouldFocus: true });
+      return;
+    }
+
     setSubmitting(true);
     setFormError(null);
 
@@ -64,7 +70,8 @@ export function LoginForm() {
         setFormError(null);
       } else if (errors.includes("mfa_invalid")) {
         setMfaRequired(true);
-        form.setError("totp_code", { message: "Invalid code — try again" });
+        form.setValue("totp_code", "");
+        form.setError("totp_code", { message: "Invalid code — try again" }, { shouldFocus: true });
       } else {
         setFormError(body.message || "Unable to sign in");
       }
@@ -128,13 +135,7 @@ export function LoginForm() {
                     <FormItem>
                       <FormLabel>Authenticator code</FormLabel>
                       <FormControl>
-                        <Input
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          placeholder="123456"
-                          autoFocus
-                          {...field}
-                        />
+                        <OtpInput autoFocus {...field} value={field.value ?? ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
